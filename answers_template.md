@@ -1,67 +1,45 @@
 # Lab L2 · answers.md (TH)
 
-ชื่อ-สกุล: 
-รหัสนักศึกษา: 
-ลิงก์ repo: 
+ชื่อ-สกุล: ปกรณ์ บุญคงมาก
+รหัสนักศึกษา: 67110577
+ลิงก์ repo: https://github.com/pakornbu-lang/Lab02_grade
 
 ## Q1 · ลำดับเงื่อนไข
-ทำไม if ใน `gradeFor()` ต้องเรียงจาก A ลงมา? ถ้าย้าย `if (score >= 50) return 'D';` ขึ้นเป็นบรรทัดแรก `gradeFor(85)` จะได้อะไร? และทำไมคะแนน 101 ต้อง throw แทนการคืน F?
 
+ในฟังก์ชัน `gradeFor()` ในไฟล์ `lib/grade.dart` ต้องเรียงเงื่อนไข `if` จากเกรด A (`score >= 80`) ลงมาหา D (`score >= 50`) เพราะโครงสร้างของคำสั่งจะตรวจเงื่อนไขจากบนลงล่าง และจะ `return` ค่าออกจากฟังก์ชันทันทีที่พบเงื่อนไขแรกที่เป็นจริง ถ้าย้าย `if (score >= 50) return 'D';` ขึ้นไปเป็นบรรทัดแรก เมื่อเรียก `gradeFor(85)` เงื่อนไข `85 >= 50` จะเป็นจริงทันที ทำให้ฟังก์ชันคืนค่า `'D'` แทนที่จะเป็น `'A'`
+
+ส่วนกรณีที่คะแนนเป็น `101` ต้อง `throw RangeError` แทนการคืนค่า `'F'` เพราะคะแนนที่มีอยู่จริงต้องอยู่ในช่วง `0` ถึง `100` เท่านั้น การได้คะแนน `101` คือข้อมูลผิดพลาด (invalid input) ไม่ใช่การสอบตก การโยน `RangeError` จึงช่วยแจ้งเตือนให้รู้ว่าข้อมูลผิดปกติทันที แทนที่จะคำนวณเกรดผิดพลาดแล้วให้ F
 
 ## Q2 · null safety
-ทำไม `nickname` เป็น `String?` แต่ `name` เป็น `String`? `nickname ?? name` ให้ค่าอะไรกับนักศึกษาแต่ละคนในแอปของคุณ?
 
+ในคลาส `Student` (`lib/grade.dart`) กำหนดให้ `name` เป็น `String` (non-nullable) เพราะนักศึกษาทุกคนต้องมีชื่อจริงเสมอและห้ามเป็นค่าว่าง ส่วน `nickname` เป็น `String?` (nullable) เพราะนักศึกษาบางคนอาจไม่มีชื่อเล่นหรือไม่ได้ระบุข้อมูลไว้ ค่าจึงสามารถเป็น `null` ได้
+
+ใน getter `displayName => nickname ?? name;` ตัวดำเนินการ `??` จะตรวจสอบว่าถ้า `nickname` ไม่ใช่ `null` ให้ใช้ค่า `nickname` แต่ถ้าเป็น `null` ให้ใช้ค่า `name` แทน ซึ่งให้ผลลัพธ์กับนักศึกษาทั้ง 3 คนใน `students` (`lib/main.dart`) ดังนี้:
+
+- **Nok Srisuk:** `nickname` เป็น `null` จึงได้ค่า `'Nok Srisuk'`
+- **Somchai Jaidee:** `nickname` คือ `'Chai'` (ไม่ใช่ `null`) จึงได้ค่า `'Chai'`
+- **Supitcha Wongsawat-Rattanaporn Na Ayutthaya:** `nickname` เป็น `null` จึงได้ค่า `'Supitcha Wongsawat-Rattanaporn Na Ayutthaya'`
 
 ## Q3 · Layout
-ตอนลบ `Expanded` รอบชื่อ คุณเห็นอะไร (คัดลอกข้อความ error) และเพราะอะไร? `LayoutBuilder` ใช้ค่าอะไรเลือก Row หรือ Column และทำไมดีกว่ากำหนดความกว้างตายตัว?
 
+ตอนลบ `Expanded` รอบ `Column` ของชื่อใน `ResultCard` (`lib/main.dart`) บนหน้าจอเกิดแถบสีเหลืองดำคาดที่ขอบขวาของการ์ด และใน Console แสดงข้อความ error ว่า:
+`A RenderFlex overflowed by 108 pixels on the right.`
+สาเหตุเกิดจาก `Row` ไม่ได้จำกัดความกว้างสูงสุดของลูก ทำให้ `Column` ที่เก็บข้อความชื่อขยายความกว้างตามความยาวตัวอักษรทั้งหมด เมื่อเจอชื่อที่ยาวมากอย่างของ Supitcha ข้อความจึงล้นเกินความกว้างของการ์ดออกไป เมื่อใส่ `Expanded` ครอบไว้ `Expanded` จะบังคับให้ `Column` ใช้พื้นที่ความกว้างเฉพาะส่วนที่เหลืออยู่ภายใน `Row` ทำให้ `Text` สามารถตัดขึ้นบรรทัดใหม่ได้พอดี
+
+ส่วน `LayoutBuilder` ใน `GradePage` (`lib/main.dart`) ใช้ค่า `box.maxWidth` (เปรียบเทียบกับ `breakpoint = 600`) เพื่อตัดสินใจเลือกแสดงผลเป็น `Row` (เมื่อกว้างกว่า 600) หรือ `Column` (เมื่อแคบกว่าหรือเท่ากับ 600) วิธีนี้ดีกว่าการกำหนดความกว้างตายตัวเพราะ `box.maxWidth` อ่านขนาดพื้นที่จริงที่ widget ได้รับ ณ ขณะนั้น ทำให้หน้าจอปรับเปลี่ยน layout ได้อัตโนมัติและเหมาะสมกับทุกขนาดหน้าจอและการหมุนจอ
 
 ## ตารางทดสอบ
 
-| ประเภท | input หรือการกระทำ | ผลที่คาดหวัง | ผลจริง |
-|---|---|---|---|
-| Normal | score ของ Nok = 85 (ค่าเดิม) | วงกลมแสดง A |  |
-| Boundary | แก้เป็น 80 แล้วกด r | A |  |
-| Boundary | แก้เป็น 79.9 แล้วกด r | B+ |  |
-| Boundary | แก้เป็น 49.9 แล้วกด r | F |  |
-| Failure | แก้เป็น 101 แล้วกด r | จอแดง RangeError (แล้วแก้กลับเป็น 85) |  |
-| Layout | หมุนจอเป็นแนวนอน | การ์ด 3 ใบในแถวเดียว ชื่อยาวขึ้นบรรทัดใหม่ ไม่มีแถบเหลืองดำ |  |
-| Automated | `flutter test` | “All tests passed!” |  |
+| ประเภท    | input หรือการกระทำ           | ผลที่คาดหวัง                                                | ผลจริง                                                                                                |
+| --------- | ---------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Normal    | score ของ Nok = 85 (ค่าเดิม) | วงกลมแสดง A                                                 | วงกลมแสดง A                                                                                           |
+| Boundary  | แก้เป็น 80 แล้วกด r          | A                                                           | วงกลมแสดง A                                                                                           |
+| Boundary  | แก้เป็น 79.9 แล้วกด r        | B+                                                          | วงกลมแสดง B+                                                                                          |
+| Boundary  | แก้เป็น 49.9 แล้วกด r        | F                                                           | วงกลมแสดง F                                                                                           |
+| Failure   | แก้เป็น 101 แล้วกด r         | จอแดง RangeError (แล้วแก้กลับเป็น 85)                       | จอแดงแสดง RangeError: Invalid value (score): Not in inclusive range 0..100: 101 (แก้กลับเป็น 85 แล้ว) |
+| Layout    | หมุนจอเป็นแนวนอน             | การ์ด 3 ใบในแถวเดียว ชื่อยาวขึ้นบรรทัดใหม่ ไม่มีแถบเหลืองดำ | การ์ด 3 ใบเรียงในแถวเดียว ชื่อ Supitcha ขึ้นบรรทัดใหม่ ไม่มีแถบเหลืองดำ                               |
+| Automated | `flutter test`               | “All tests passed!”                                         | 00:02 +12: All tests passed!                                                                          |
 
 ## การใช้ AI
-(ใช้ AI ไหม ตัวไหน ใช้ทำอะไร · ไม่ใช้ เขียนว่า “ไม่ใช้”)
 
----
-
-# Lab L2 · answers.md (EN)
-
-Name: 
-Student ID: 
-Repo link: 
-
-## Q1 · Order of checks
-Why must the ifs in `gradeFor()` go from A down? If `if (score >= 50) return 'D';` were the first check, what would `gradeFor(85)` return? And why does 101 throw instead of returning F?
-
-
-## Q2 · null safety
-Why is `nickname` a `String?` but `name` a `String`? What does `nickname ?? name` give for each student in your app?
-
-
-## Q3 · Layout
-When you removed the `Expanded` around the name, what did you see (copy the error text), and why? What value does `LayoutBuilder` use to pick Row or Column, and why is that better than a fixed width?
-
-
-## Test table
-
-| Type | Input or action | Expected | Actual |
-|---|---|---|---|
-| Normal | Nok’s score = 85 (as given) | the circle shows A |  |
-| Boundary | change it to 80, press r | A |  |
-| Boundary | change it to 79.9, press r | B+ |  |
-| Boundary | change it to 49.9, press r | F |  |
-| Failure | change it to 101, press r | red screen, RangeError (then set it back to 85) |  |
-| Layout | rotate to landscape | 3 cards in one row, the long name wraps, no stripes |  |
-| Automated | `flutter test` | “All tests passed!” |  |
-
-## AI use
-(Did you use AI? Which tool, and for what? If not, write “none”.)
+ใช้ Gemini ช่วยอธิบายขั้นตอนการตั้งค่าโปรเจกต์ Git/Flutter แนะนำแนวทางการเขียนโค้ดใน `lib/grade.dart` และ `lib/main.dart` รวมถึงช่วยตรวจสอบความถูกต้องของคำอธิบายใน `answers.md` โดยได้ทดลองรันโค้ด ทดสอบลบ `Expanded` และบันทึกผลทดสอบจริงด้วยตนเองทั้งหมด
